@@ -17,7 +17,7 @@ function Footer({ currentPage = 'home', onNavigate }) {
           : '#main-content'
 
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" id="footer">
       <div className="section-wrap">
         <div className="footer-main">
           <div className="footer-brand-column">
@@ -40,12 +40,12 @@ function Footer({ currentPage = 'home', onNavigate }) {
             <a href={homeHref('home')} onClick={(event) => navigateHomeSection(event, 'home')}>Home</a>
             <a href="/explore">Explore cafes</a>
             <a href={homeHref('discover')} onClick={(event) => navigateHomeSection(event, 'discover')}>Explore by mood</a>
-            <a href={homeHref('cafes')} onClick={(event) => navigateHomeSection(event, 'cafes')}>Popular cafes</a>
+            <a href="/explore">Popular cafes</a>
             <a href={homeHref('locations')} onClick={(event) => navigateHomeSection(event, 'locations')}>Around the valley</a>
           </div>
           <div className="footer-nav-column">
             <span className="footer-label">THE PROJECT</span>
-            <a href={homeHref('about')} onClick={(event) => navigateHomeSection(event, 'about')}>About Cafe Finder</a>
+            <a href={homeHref('footer')} onClick={(event) => navigateHomeSection(event, 'footer')}>About Cafe Finder</a>
             <a href={homeHref('discover')} onClick={(event) => navigateHomeSection(event, 'discover')}>How it works <ArrowUpRight size={13} /></a>
             <span className="footer-social-note">A student project, growing locally.</span>
           </div>

@@ -78,11 +78,11 @@ function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
               <Heart size={15} strokeWidth={1.8} /> Favorites
             </button>
             <a
-              href={currentPage === 'home' ? '#about' : '/#about'}
+              href={currentPage === 'home' ? '#footer' : '/#footer'}
               onClick={
                 currentPage === 'home'
                   ? closeMenu
-                  : (event) => navigate(event, '/#about')
+                  : (event) => navigate(event, '/#footer')
               }
             >
               About
@@ -91,14 +91,10 @@ function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
           <a
             className="nav-cta"
             href={
-              currentPage === 'home'
-                ? '#cafes'
-                : currentPage === 'explore'
-                  ? '#explore-grid'
-                  : '/explore'
+              currentPage === 'explore' ? '#explore-grid' : '/explore'
             }
             onClick={
-              currentPage === 'home' || currentPage === 'explore'
+              currentPage === 'explore'
                 ? closeMenu
                 : (event) => navigate(event, '/explore')
             }
