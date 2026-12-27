@@ -2,29 +2,74 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Coffee } from 'lucide-react'
 import CafeCard from './components/CafeCard.jsx'
 import DiscoveryCategories from './components/DiscoveryCategories.jsx'
+import CafeDetailsPage from './components/CafeDetailsPage.jsx'
 import ExploreCafesPage from './components/ExploreCafesPage.jsx'
 import ExploreLocations from './components/ExploreLocations.jsx'
 import Footer from './components/Footer.jsx'
 import Hero from './components/Hero.jsx'
 import Navbar from './components/Navbar.jsx'
+import NotFoundPage from './components/NotFoundPage.jsx'
 import { cafes } from './data/cafes.js'
 import './App.css'
 
+const FAVORITES_STORAGE_KEY = 'cafe-finder-favorites'
+const cafeIds = new Set(cafes.map((cafe) => cafe.id))
+
+function readStoredFavorites() {
+  try {
+    const storedFavorites = window.localStorage.getItem(FAVORITES_STORAGE_KEY)
+    if (storedFavorites === null) return { ids: [], error: '' }
+
+    const parsedFavorites = JSON.parse(storedFavorites)
+    if (
+      !Array.isArray(parsedFavorites) ||
+      parsedFavorites.some((id) => typeof id !== 'string')
+    ) {
+      throw new TypeError('Stored favorites must be an array of cafe IDs.')
+    }
+
+    return {
+      ids: [...new Set(parsedFavorites.filter((id) => cafeIds.has(id)))],
+      error: '',
+    }
+  } catch {
+    return {
+      ids: [],
+      error: 'Saved favorites could not be loaded. Check browser storage and try again.',
+    }
+  }
+}
+
+function resolveRoute(pathname = window.location.pathname) {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
+  const cafeMatch = normalizedPath.match(/^\/cafes\/([^/]+)$/)
+
+  if (cafeMatch) return { page: 'detail', cafeId: cafeMatch[1] }
+  if (normalizedPath === '/explore') return { page: 'explore', cafeId: null }
+  if (normalizedPath === '/') return { page: 'home', cafeId: null }
+  return { page: 'not-found', cafeId: null }
+}
+
 function App() {
-  const [currentPage, setCurrentPage] = useState(
-    () => window.location.pathname === '/explore' ? 'explore' : 'home',
-  )
+  const [route, setRoute] = useState(() => resolveRoute())
+  const currentPage = route.page
+  const currentCafe =
+    currentPage === 'detail'
+      ? cafes.find((cafe) => cafe.id === route.cafeId)
+      : null
+  const currentCafeName = currentCafe?.name
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('Kathmandu Valley')
   const [category, setCategory] = useState('')
-  const [favorites, setFavorites] = useState([])
+  const [favoriteState, setFavoriteState] = useState(readStoredFavorites)
+  const favorites = favoriteState.ids
+  const [favoriteStorageError, setFavoriteStorageError] = useState(favoriteState.error)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
-  const [selectedCafe, setSelectedCafe] = useState(null)
   const [ctaImageFailed, setCtaImageFailed] = useState(false)
 
   useEffect(() => {
     const syncPageWithLocation = () => {
-      setCurrentPage(window.location.pathname === '/explore' ? 'explore' : 'home')
+      setRoute(resolveRoute())
       window.scrollTo(0, 0)
     }
 
@@ -36,8 +81,14 @@ function App() {
     document.title =
       currentPage === 'explore'
         ? 'Explore Cafes — Cafe Finder'
-        : 'Cafe Finder — Find your perfect cafe'
-  }, [currentPage])
+        : currentPage === 'detail'
+        ? currentCafeName
+          ? `${currentCafeName} — Cafe Finder`
+          : 'Cafe not found — Cafe Finder'
+        : currentPage === 'not-found'
+          ? 'Page not found — Cafe Finder'
+          : 'Cafe Finder — Find your perfect cafe'
+  }, [currentCafeName, currentPage])
 
   useEffect(() => {
     if (currentPage === 'home' && favoritesOnly) {
@@ -46,11 +97,17 @@ function App() {
   }, [currentPage, favoritesOnly])
 
   const navigateTo = (path) => {
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, '', path)
+    const normalizedPath = path.replace(/\/+$/, '') || '/'
+
+    if (window.location.pathname !== normalizedPath) {
+      window.history.pushState({}, '', normalizedPath)
     }
-    setCurrentPage(path === '/explore' ? 'explore' : 'home')
+    setRoute(resolveRoute(normalizedPath))
     window.scrollTo(0, 0)
+  }
+
+  const openCafe = (cafe) => {
+    navigateTo(`/cafes/${encodeURIComponent(cafe.id)}`)
   }
 
   const filteredCafes = useMemo(() => {
@@ -99,11 +156,17 @@ function App() {
   }
 
   const toggleFavorite = (id) => {
-    setFavorites((current) =>
-      current.includes(id)
-        ? current.filter((favoriteId) => favoriteId !== id)
-        : [...current, id],
-    )
+    const nextFavorites = favorites.includes(id)
+      ? favorites.filter((favoriteId) => favoriteId !== id)
+      : [...favorites, id]
+
+    setFavoriteState({ ...favoriteState, ids: nextFavorites })
+    try {
+      window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(nextFavorites))
+      setFavoriteStorageError('')
+    } catch {
+      setFavoriteStorageError('Favorite changes could not be saved in this browser.')
+    }
   }
 
   const showFavorites = () => {
@@ -111,7 +174,7 @@ function App() {
     setCategory('')
     setQuery('')
     setLocation('Kathmandu Valley')
-    if (currentPage === 'explore') {
+    if (currentPage !== 'home') {
       navigateTo('/')
     } else {
       scrollToCafes()
@@ -125,43 +188,81 @@ function App() {
     setFavoritesOnly(false)
   }
 
+  if (currentPage === 'detail') {
+    return (
+      <div className="site-shell min-h-screen">
+        <a className="skip-link" href="#main-content">Skip to main content</a>
+        <Navbar
+          currentPage="detail"
+          onFavoritesClick={showFavorites}
+          onNavigate={navigateTo}
+        />
+        <FavoritesStorageNotice message={favoriteStorageError} />
+        <main id="main-content" tabIndex="-1">
+          <CafeDetailsPage
+            cafe={currentCafe}
+            isFavorite={currentCafe ? favorites.includes(currentCafe.id) : false}
+            key={currentCafe?.id ?? 'not-found'}
+            onFavoriteToggle={toggleFavorite}
+            onNavigate={navigateTo}
+          />
+        </main>
+        <Footer currentPage="detail" />
+      </div>
+    )
+  }
+
   if (currentPage === 'explore') {
     return (
       <div className="site-shell min-h-screen">
+        <a className="skip-link" href="#main-content">Skip to main content</a>
         <Navbar
           currentPage="explore"
           onFavoritesClick={showFavorites}
           onNavigate={navigateTo}
         />
-        <main>
+        <FavoritesStorageNotice message={favoriteStorageError} />
+        <main id="main-content" tabIndex="-1">
           <ExploreCafesPage
             cafes={cafes}
             favorites={favorites}
             onFavoriteToggle={toggleFavorite}
-            onViewDetails={setSelectedCafe}
+            onViewDetails={openCafe}
           />
         </main>
         <Footer currentPage="explore" />
-        {selectedCafe && (
-          <CafeDetails
-            cafe={selectedCafe}
-            isFavorite={favorites.includes(selectedCafe.id)}
-            onClose={() => setSelectedCafe(null)}
-            onFavoriteToggle={toggleFavorite}
-          />
-        )}
+      </div>
+    )
+  }
+
+  if (currentPage === 'not-found') {
+    return (
+      <div className="site-shell min-h-screen">
+        <a className="skip-link" href="#main-content">Skip to main content</a>
+        <Navbar
+          currentPage="not-found"
+          onFavoritesClick={showFavorites}
+          onNavigate={navigateTo}
+        />
+        <FavoritesStorageNotice message={favoriteStorageError} />
+        <main id="main-content" tabIndex="-1">
+          <NotFoundPage onNavigate={navigateTo} />
+        </main>
+        <Footer currentPage="not-found" />
       </div>
     )
   }
 
   return (
     <div className="site-shell min-h-screen">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navbar
         currentPage="home"
         onFavoritesClick={showFavorites}
         onNavigate={navigateTo}
       />
-      <main>
+      <FavoritesStorageNotice message={favoriteStorageError} />
+      <main id="main-content" tabIndex="-1">
         <Hero
           query={query}
           location={location}
@@ -213,7 +314,7 @@ function App() {
                   index={index}
                   isFavorite={favorites.includes(cafe.id)}
                   onFavoriteToggle={toggleFavorite}
-                  onViewDetails={setSelectedCafe}
+                  onViewDetails={openCafe}
                 />
               ))}
             </div>
@@ -258,7 +359,11 @@ function App() {
               Find your cafe <ArrowRight size={17} />
             </button>
           </div>
-          <div className={`cta-image-wrap${ctaImageFailed ? ' has-fallback' : ''}`}>
+          <div
+            aria-label={ctaImageFailed ? 'Sample cafe photo unavailable. A slower kind of afternoon.' : undefined}
+            className={`cta-image-wrap${ctaImageFailed ? ' has-fallback' : ''}`}
+            role={ctaImageFailed ? 'img' : undefined}
+          >
             {!ctaImageFailed && (
               <img
                 src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1000&q=85"
@@ -273,83 +378,13 @@ function App() {
         </section>
       </main>
       <Footer />
-
-      {selectedCafe && (
-        <CafeDetails
-          cafe={selectedCafe}
-          isFavorite={favorites.includes(selectedCafe.id)}
-          onClose={() => setSelectedCafe(null)}
-          onFavoriteToggle={toggleFavorite}
-        />
-      )}
     </div>
   )
 }
 
-function CafeDetails({ cafe, isFavorite, onClose, onFavoriteToggle }) {
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
-
-  return (
-    <div
-      className="dialog-backdrop"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-      role="presentation"
-    >
-      <section
-        aria-labelledby="cafe-dialog-title"
-        aria-modal="true"
-        className="cafe-dialog"
-        role="dialog"
-      >
-        <button
-          aria-label="Close cafe details"
-          className="dialog-close"
-          onClick={onClose}
-          type="button"
-        >
-          &times;
-        </button>
-        <img
-          className="dialog-image"
-          onError={(event) => {
-            event.currentTarget.style.display = 'none'
-            event.currentTarget.parentElement?.classList.add('has-fallback')
-          }}
-          src={cafe.image}
-          alt={cafe.imageAlt}
-        />
-        <div className="dialog-content">
-          <span className="eyebrow">{cafe.neighborhood} · {cafe.district}</span>
-          <h2 id="cafe-dialog-title">{cafe.name}</h2>
-          <p>{cafe.description}</p>
-          <div className="detail-price">
-            <span>Sample spend estimate</span>
-            <strong>{cafe.price}</strong>
-          </div>
-          <p className="detail-disclaimer">
-            This is a demo listing. Details and prices are illustrative and
-            should be confirmed with the venue.
-          </p>
-          <button
-            className="button button-dark dialog-favorite"
-            onClick={() => onFavoriteToggle(cafe.id)}
-            type="button"
-          >
-            {isFavorite ? 'Remove from saved' : 'Save this cafe'}
-          </button>
-        </div>
-      </section>
-    </div>
-  )
+function FavoritesStorageNotice({ message }) {
+  if (!message) return null
+  return <p className="favorite-storage-notice section-wrap" role="alert">{message}</p>
 }
 
 export default App

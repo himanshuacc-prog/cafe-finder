@@ -1,8 +1,9 @@
 import { Coffee, Heart, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuButtonRef = useRef(null)
 
   const closeMenu = () => setMenuOpen(false)
   const navigate = (event, path) => {
@@ -10,6 +11,20 @@ function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
     onNavigate(path)
     closeMenu()
   }
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        menuButtonRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
 
   return (
     <header className="site-header">
@@ -26,15 +41,17 @@ function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
 
         <button
           aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           className="mobile-menu-toggle"
           onClick={() => setMenuOpen((open) => !open)}
+          ref={menuButtonRef}
           type="button"
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
-        <div className={`nav-content${menuOpen ? ' is-open' : ''}`}>
+        <div className={`nav-content${menuOpen ? ' is-open' : ''}`} id="primary-navigation">
           <div className="nav-links">
             <a
               aria-current={currentPage === 'home' ? 'page' : undefined}
@@ -45,8 +62,8 @@ function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
             </a>
             <a
               aria-current={currentPage === 'explore' ? 'page' : undefined}
-              href={currentPage === 'home' ? '/explore' : '#explore-top'}
-              onClick={currentPage === 'home' ? (event) => navigate(event, '/explore') : closeMenu}
+              href={currentPage === 'explore' ? '#explore-top' : '/explore'}
+              onClick={currentPage === 'explore' ? closeMenu : (event) => navigate(event, '/explore')}
             >
               Explore
             </a>
@@ -69,8 +86,18 @@ function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
           </div>
           <a
             className="nav-cta"
-            href={currentPage === 'home' ? '#cafes' : '#explore-grid'}
-            onClick={closeMenu}
+            href={
+              currentPage === 'home'
+                ? '#cafes'
+                : currentPage === 'explore'
+                  ? '#explore-grid'
+                  : '/explore'
+            }
+            onClick={
+              currentPage === 'home' || currentPage === 'explore'
+                ? closeMenu
+                : (event) => navigate(event, '/explore')
+            }
           >
             Explore cafes <span aria-hidden="true">↗</span>
           </a>

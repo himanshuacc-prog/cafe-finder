@@ -1,34 +1,35 @@
 import { ArrowUpRight, BookOpen, Camera, Coffee, Wallet } from 'lucide-react'
+import { discoveryModes } from '../data/discoveryModes.js'
 
 const categories = [
   {
-    id: 'Study Mode',
+    id: discoveryModes.study,
     number: '01',
-    title: 'Study mode',
+    title: discoveryModes.study,
     description: 'Quiet corners, Wi-Fi, charging, and a comfy seat.',
     icon: BookOpen,
     tint: 'sage',
   },
   {
-    id: 'Hangout Mode',
+    id: discoveryModes.hangout,
     number: '02',
-    title: 'Catch up',
+    title: discoveryModes.hangout,
     description: 'A social atmosphere with room for your people.',
     icon: Coffee,
     tint: 'clay',
   },
   {
-    id: 'Budget Mode',
+    id: discoveryModes.budget,
     number: '03',
-    title: 'On a budget',
+    title: discoveryModes.budget,
     description: 'Affordable cafe ideas for a lighter spend.',
     icon: Wallet,
     tint: 'butter',
   },
   {
-    id: 'Aesthetic Mode',
+    id: discoveryModes.aesthetic,
     number: '04',
-    title: 'For the moodboard',
+    title: discoveryModes.aesthetic,
     description: 'Beautiful interiors and photo-worthy ambience.',
     icon: Camera,
     tint: 'mauve',

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Coffee, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
 import CafeCard from './CafeCard.jsx'
+import ExploreCafeMap from './ExploreCafeMap.jsx'
+import { discoveryModes } from '../data/discoveryModes.js'
 
 const facilities = [
   'Charging',
@@ -15,9 +17,11 @@ const budgetMatches = {
   between800And900: (cafe) => cafe.priceMax >= 800 && cafe.priceMax <= 900,
   over900: (cafe) => cafe.priceMax > 900,
 }
+const modes = Object.values(discoveryModes)
 
 function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails }) {
   const [query, setQuery] = useState('')
+  const [mode, setMode] = useState('')
   const [budget, setBudget] = useState('')
   const [facility, setFacility] = useState('')
   const [atmosphere, setAtmosphere] = useState('')
@@ -37,19 +41,22 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
           .join(' ')
           .toLowerCase()
           .includes(searchTerm)
+      const matchesMode = !mode || cafe.categories.includes(mode)
       const matchesBudget = !budget || budgetMatches[budget](cafe)
-      const matchesFacility = !facility || cafe.facilities.includes(facility)
+      const matchesFacility =
+        !facility || cafe.amenities.sampleAvailable.includes(facility)
       const matchesAtmosphere =
         !atmosphere || cafe.atmosphere.includes(atmosphere)
 
-      return matchesSearch && matchesBudget && matchesFacility && matchesAtmosphere
+      return matchesSearch && matchesMode && matchesBudget && matchesFacility && matchesAtmosphere
     })
-  }, [atmosphere, budget, cafes, facility, query])
+  }, [atmosphere, budget, cafes, facility, mode, query])
 
-  const hasFilters = Boolean(query || budget || facility || atmosphere)
+  const hasFilters = Boolean(query || mode || budget || facility || atmosphere)
 
   const clearFilters = () => {
     setQuery('')
+    setMode('')
     setBudget('')
     setFacility('')
     setAtmosphere('')
@@ -112,6 +119,19 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
           </div>
           <div className="explore-filters">
             <label className="explore-filter">
+              <span>Discovery mode</span>
+              <select
+                aria-label="Filter by mode"
+                onChange={(event) => setMode(event.target.value)}
+                value={mode}
+              >
+                <option value="">Any mode</option>
+                {modes.map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label className="explore-filter">
               <span>Budget · max estimate</span>
               <select
                 aria-label="Filter by budget"
@@ -153,6 +173,8 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
           </div>
         </div>
       </section>
+
+      <ExploreCafeMap cafes={filteredCafes} />
 
       <section
         aria-labelledby="explore-results-title"
@@ -200,7 +222,7 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
           <div className="empty-state explore-empty-state">
             <span className="empty-state-icon"><Coffee size={19} /></span>
             <h3>No cafes match those filters.</h3>
-            <p>Try another neighbourhood, budget, facility, or atmosphere.</p>
+            <p>Try another mode, neighbourhood, budget, facility, or atmosphere.</p>
             <button className="button button-dark" onClick={clearFilters} type="button">
               Clear filters
             </button>

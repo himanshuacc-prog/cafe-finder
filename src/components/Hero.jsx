@@ -1,10 +1,10 @@
 import { ArrowDown, ArrowRight, BookOpen, Coffee, MapPin, Search } from 'lucide-react'
-import { useState } from 'react'
+import useImageStatus from '../hooks/useImageStatus.js'
 
 const locations = ['Kathmandu Valley', 'Kathmandu', 'Lalitpur', 'Bhaktapur']
 
 function Hero({ query, location, onQueryChange, onLocationChange, onSearch }) {
-  const [imageFailed, setImageFailed] = useState(false)
+  const { status: imageStatus, markLoaded, markError } = useImageStatus()
 
   return (
     <section className="hero-section section-wrap" id="home">
@@ -50,19 +50,31 @@ function Hero({ query, location, onQueryChange, onLocationChange, onSearch }) {
       </div>
 
       <div className="hero-visual">
-        <div className="hero-photo-frame">
-          {imageFailed ? (
-            <div className="hero-image-fallback">
+        <div aria-busy={imageStatus === 'loading'} className="hero-photo-frame">
+          {imageStatus === 'error' ? (
+            <div
+              aria-label="Sample cafe interior photo unavailable"
+              className="hero-image-fallback"
+              role="img"
+            >
               <span>Find your own little corner.</span>
             </div>
           ) : (
-            <img
-              alt="A welcoming cafe interior filled with warm natural light"
-              className="hero-photo"
-              fetchPriority="high"
-              onError={() => setImageFailed(true)}
-              src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1400&q=90"
-            />
+            <>
+              {imageStatus === 'loading' && (
+                <div className="hero-image-loading" role="status">
+                  Loading sample cafe photo…
+                </div>
+              )}
+              <img
+                alt="A welcoming cafe interior filled with warm natural light"
+                className={`hero-photo${imageStatus === 'loaded' ? ' is-loaded' : ''}`}
+                fetchPriority="high"
+                onError={markError}
+                onLoad={markLoaded}
+                src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1400&q=90"
+              />
+            </>
           )}
           <div className="photo-wash" />
           <div className="photo-caption">

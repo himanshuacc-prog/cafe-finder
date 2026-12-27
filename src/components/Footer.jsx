@@ -2,7 +2,14 @@ import { ArrowUpRight, Coffee } from 'lucide-react'
 
 function Footer({ currentPage = 'home' }) {
   const homeHref = (section) => currentPage === 'home' ? `#${section}` : `/#${section}`
-  const topHref = currentPage === 'home' ? '#home' : '#explore-top'
+  const topHref =
+    currentPage === 'home'
+      ? '#home'
+      : currentPage === 'explore'
+        ? '#explore-top'
+        : currentPage === 'detail'
+          ? '#cafe-detail-top'
+          : '#main-content'
 
   return (
     <footer className="site-footer">
