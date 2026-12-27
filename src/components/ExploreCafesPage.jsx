@@ -13,8 +13,8 @@ const facilities = [
 ]
 
 const budgetMatches = {
-  under800: (cafe) => cafe.priceMax < 800,
-  between800And900: (cafe) => cafe.priceMax >= 800 && cafe.priceMax <= 900,
+  under800: (cafe) => cafe.priceMax <= 800,
+  between800And900: (cafe) => cafe.priceMax > 800 && cafe.priceMax <= 900,
   over900: (cafe) => cafe.priceMax > 900,
 }
 const modes = Object.values(discoveryModes)
@@ -139,8 +139,8 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
                 value={budget}
               >
                 <option value="">Any budget</option>
-                <option value="under800">Under NPR 800</option>
-                <option value="between800And900">NPR 800–900</option>
+                <option value="under800">NPR 800 or less</option>
+                <option value="between800And900">Over NPR 800–900</option>
                 <option value="over900">Over NPR 900</option>
               </select>
             </label>

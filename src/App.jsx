@@ -61,6 +61,7 @@ function App() {
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('Kathmandu Valley')
   const [category, setCategory] = useState('')
+  const [pendingAnchor, setPendingAnchor] = useState('')
   const [favoriteState, setFavoriteState] = useState(readStoredFavorites)
   const favorites = favoriteState.ids
   const [favoriteStorageError, setFavoriteStorageError] = useState(favoriteState.error)
@@ -91,19 +92,41 @@ function App() {
   }, [currentCafeName, currentPage])
 
   useEffect(() => {
+    if (!pendingAnchor) return undefined
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(pendingAnchor)?.scrollIntoView({ behavior: 'smooth' })
+      setPendingAnchor('')
+    })
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [currentCafeName, currentPage, pendingAnchor])
+
+  useEffect(() => {
     if (currentPage === 'home' && favoritesOnly) {
       document.getElementById('cafes')?.scrollIntoView({ behavior: 'smooth' })
     }
   }, [currentPage, favoritesOnly])
 
   const navigateTo = (path) => {
-    const normalizedPath = path.replace(/\/+$/, '') || '/'
+    const destination = new URL(path, window.location.origin)
+    const normalizedPath = destination.pathname.replace(/\/+$/, '') || '/'
+    const nextUrl = `${normalizedPath}${destination.search}${destination.hash}`
 
-    if (window.location.pathname !== normalizedPath) {
-      window.history.pushState({}, '', normalizedPath)
+    if (
+      window.location.pathname !== normalizedPath ||
+      window.location.search !== destination.search ||
+      window.location.hash !== destination.hash
+    ) {
+      window.history.pushState({}, '', nextUrl)
     }
     setRoute(resolveRoute(normalizedPath))
-    window.scrollTo(0, 0)
+    if (destination.hash) {
+      setPendingAnchor(decodeURIComponent(destination.hash.slice(1)))
+    } else {
+      setPendingAnchor('')
+      window.scrollTo(0, 0)
+    }
   }
 
   const openCafe = (cafe) => {
@@ -188,6 +211,13 @@ function App() {
     setFavoritesOnly(false)
   }
 
+  const hasHomeFilters = Boolean(
+    category ||
+    favoritesOnly ||
+    query.trim() ||
+    location !== 'Kathmandu Valley',
+  )
+
   if (currentPage === 'detail') {
     return (
       <div className="site-shell min-h-screen">
@@ -207,7 +237,7 @@ function App() {
             onNavigate={navigateTo}
           />
         </main>
-        <Footer currentPage="detail" />
+        <Footer currentPage="detail" onNavigate={navigateTo} />
       </div>
     )
   }
@@ -230,7 +260,7 @@ function App() {
             onViewDetails={openCafe}
           />
         </main>
-        <Footer currentPage="explore" />
+        <Footer currentPage="explore" onNavigate={navigateTo} />
       </div>
     )
   }
@@ -248,7 +278,7 @@ function App() {
         <main id="main-content" tabIndex="-1">
           <NotFoundPage onNavigate={navigateTo} />
         </main>
-        <Footer currentPage="not-found" />
+        <Footer currentPage="not-found" onNavigate={navigateTo} />
       </div>
     )
   }
@@ -292,10 +322,15 @@ function App() {
                   : 'A little inspiration for wherever the day takes you.'}
               </p>
             </div>
-            <button className="text-link" onClick={resetFilters} type="button">
-              {category || favoritesOnly || query || location !== 'Kathmandu Valley'
-                ? 'See all cafes'
-                : 'Explore all'}
+            <button
+              className="text-link"
+              onClick={() => {
+                if (hasHomeFilters) resetFilters()
+                else navigateTo('/explore')
+              }}
+              type="button"
+            >
+              {hasHomeFilters ? 'See all cafes' : 'Explore all'}
               <ArrowRight size={17} strokeWidth={1.8} />
             </button>
           </div>
@@ -377,7 +412,7 @@ function App() {
           <span className="cta-ornament" aria-hidden="true">✳</span>
         </section>
       </main>
-      <Footer />
+      <Footer onNavigate={navigateTo} />
     </div>
   )
 }

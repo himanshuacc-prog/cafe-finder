@@ -79,7 +79,11 @@ function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
             </button>
             <a
               href={currentPage === 'home' ? '#about' : '/#about'}
-              onClick={closeMenu}
+              onClick={
+                currentPage === 'home'
+                  ? closeMenu
+                  : (event) => navigate(event, '/#about')
+              }
             >
               About
             </a>
