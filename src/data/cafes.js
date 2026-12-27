@@ -5,8 +5,11 @@ export const cafes = [
     district: 'Kathmandu',
     neighborhood: 'Jhamsikhel',
     price: 'NPR 350–800',
+    priceMax: 800,
     categories: ['Study Mode', 'Budget Mode'],
     tags: ['Quiet', 'Coffee', 'Work-friendly'],
+    facilities: ['Wi-Fi', 'Charging', 'Quiet seating'],
+    atmosphere: ['Quiet', 'Cosy'],
     description:
       'A calm, leafy-feeling spot for slow mornings, a good book, or a change of scenery.',
     image:
@@ -19,8 +22,11 @@ export const cafes = [
     district: 'Lalitpur',
     neighborhood: 'Pulchowk',
     price: 'NPR 400–900',
+    priceMax: 900,
     categories: ['Hangout Mode', 'Aesthetic Mode'],
     tags: ['Brunch', 'Good company', 'Bright'],
+    facilities: ['Wi-Fi', 'Group seating', 'Outdoor seating'],
+    atmosphere: ['Social', 'Bright'],
     description:
       'An easygoing kind of place for long conversations and catching up over something delicious.',
     image:
@@ -33,8 +39,11 @@ export const cafes = [
     district: 'Kathmandu',
     neighborhood: 'Patan',
     price: 'NPR 250–650',
+    priceMax: 650,
     categories: ['Budget Mode', 'Study Mode'],
     tags: ['Cosy', 'Coffee', 'Low-key'],
+    facilities: ['Wi-Fi', 'Charging'],
+    atmosphere: ['Quiet', 'Cosy'],
     description:
       'A small neighbourhood hideaway for an unhurried coffee and a little time to yourself.',
     image:
@@ -47,8 +56,11 @@ export const cafes = [
     district: 'Bhaktapur',
     neighborhood: 'Taumadhi',
     price: 'NPR 450–1,000',
+    priceMax: 1000,
     categories: ['Aesthetic Mode', 'Hangout Mode'],
     tags: ['Design-led', 'Slow afternoons', 'Local feel'],
+    facilities: ['Outdoor seating', 'Group seating'],
+    atmosphere: ['Design-led', 'Relaxed'],
     description:
       'Textured walls, thoughtful little details, and room to make an afternoon of it.',
     image:
@@ -61,8 +73,11 @@ export const cafes = [
     district: 'Lalitpur',
     neighborhood: 'Sanepa',
     price: 'NPR 350–850',
+    priceMax: 850,
     categories: ['Study Mode', 'Aesthetic Mode'],
     tags: ['Plants', 'Bright', 'Coffee'],
+    facilities: ['Wi-Fi', 'Charging', 'Outdoor seating'],
+    atmosphere: ['Plant-filled', 'Bright'],
     description:
       'A light-filled nook with leafy corners, made for fresh ideas and second cups.',
     image:
@@ -75,8 +90,11 @@ export const cafes = [
     district: 'Kathmandu',
     neighborhood: 'Thamel',
     price: 'NPR 500–1,100',
+    priceMax: 1100,
     categories: ['Hangout Mode', 'Budget Mode'],
     tags: ['Gatherings', 'Relaxed', 'All-day'],
+    facilities: ['Outdoor seating', 'Group seating'],
+    atmosphere: ['Social', 'Relaxed'],
     description:
       'A relaxed meeting point for making plans, sharing plates, and staying a little longer.',
     image:

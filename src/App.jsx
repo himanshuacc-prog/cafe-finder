@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Coffee } from 'lucide-react'
 import CafeCard from './components/CafeCard.jsx'
 import DiscoveryCategories from './components/DiscoveryCategories.jsx'
+import ExploreCafesPage from './components/ExploreCafesPage.jsx'
 import ExploreLocations from './components/ExploreLocations.jsx'
 import Footer from './components/Footer.jsx'
 import Hero from './components/Hero.jsx'
@@ -10,6 +11,9 @@ import { cafes } from './data/cafes.js'
 import './App.css'
 
 function App() {
+  const [currentPage, setCurrentPage] = useState(
+    () => window.location.pathname === '/explore' ? 'explore' : 'home',
+  )
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('Kathmandu Valley')
   const [category, setCategory] = useState('')
@@ -17,6 +21,37 @@ function App() {
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [selectedCafe, setSelectedCafe] = useState(null)
   const [ctaImageFailed, setCtaImageFailed] = useState(false)
+
+  useEffect(() => {
+    const syncPageWithLocation = () => {
+      setCurrentPage(window.location.pathname === '/explore' ? 'explore' : 'home')
+      window.scrollTo(0, 0)
+    }
+
+    window.addEventListener('popstate', syncPageWithLocation)
+    return () => window.removeEventListener('popstate', syncPageWithLocation)
+  }, [])
+
+  useEffect(() => {
+    document.title =
+      currentPage === 'explore'
+        ? 'Explore Cafes — Cafe Finder'
+        : 'Cafe Finder — Find your perfect cafe'
+  }, [currentPage])
+
+  useEffect(() => {
+    if (currentPage === 'home' && favoritesOnly) {
+      document.getElementById('cafes')?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [currentPage, favoritesOnly])
+
+  const navigateTo = (path) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path)
+    }
+    setCurrentPage(path === '/explore' ? 'explore' : 'home')
+    window.scrollTo(0, 0)
+  }
 
   const filteredCafes = useMemo(() => {
     const searchTerm = query.trim().toLowerCase()
@@ -76,7 +111,11 @@ function App() {
     setCategory('')
     setQuery('')
     setLocation('Kathmandu Valley')
-    scrollToCafes()
+    if (currentPage === 'explore') {
+      navigateTo('/')
+    } else {
+      scrollToCafes()
+    }
   }
 
   const resetFilters = () => {
@@ -86,9 +125,42 @@ function App() {
     setFavoritesOnly(false)
   }
 
+  if (currentPage === 'explore') {
+    return (
+      <div className="site-shell min-h-screen">
+        <Navbar
+          currentPage="explore"
+          onFavoritesClick={showFavorites}
+          onNavigate={navigateTo}
+        />
+        <main>
+          <ExploreCafesPage
+            cafes={cafes}
+            favorites={favorites}
+            onFavoriteToggle={toggleFavorite}
+            onViewDetails={setSelectedCafe}
+          />
+        </main>
+        <Footer currentPage="explore" />
+        {selectedCafe && (
+          <CafeDetails
+            cafe={selectedCafe}
+            isFavorite={favorites.includes(selectedCafe.id)}
+            onClose={() => setSelectedCafe(null)}
+            onFavoriteToggle={toggleFavorite}
+          />
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="site-shell min-h-screen">
-      <Navbar onFavoritesClick={showFavorites} />
+      <Navbar
+        currentPage="home"
+        onFavoritesClick={showFavorites}
+        onNavigate={navigateTo}
+      />
       <main>
         <Hero
           query={query}

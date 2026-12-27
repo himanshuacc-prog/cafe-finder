@@ -1,12 +1,19 @@
 import { ArrowUpRight, Heart, MapPin } from 'lucide-react'
 import { useState } from 'react'
 
-function CafeCard({ cafe, index, isFavorite, onFavoriteToggle, onViewDetails }) {
+function CafeCard({
+  cafe,
+  index,
+  isFavorite,
+  onFavoriteToggle,
+  onViewDetails,
+  variant = 'featured',
+}) {
   const [imageFailed, setImageFailed] = useState(false)
 
   return (
     <article
-      className="cafe-card"
+      className={`cafe-card${variant === 'explore' ? ' cafe-card-explore' : ''}`}
       style={{ '--card-index': index }}
     >
       <div className="cafe-image-wrap">
@@ -45,12 +52,30 @@ function CafeCard({ cafe, index, isFavorite, onFavoriteToggle, onViewDetails }) 
         </div>
         <h3>{cafe.name}</h3>
         <p className="cafe-description">{cafe.description}</p>
-        <div className="cafe-card-bottom">
-          <div className="tag-list">
-            {cafe.categories.slice(0, 2).map((tag) => (
+        {variant === 'explore' && (
+          <div aria-label="Sample atmosphere tags" className="explore-atmosphere-list">
+            {cafe.atmosphere.map((tag) => (
               <span className="cafe-tag" key={tag}>{tag}</span>
             ))}
           </div>
+        )}
+        <div className="cafe-card-bottom">
+          {variant === 'explore' ? (
+            <div className="explore-card-facilities">
+              <span>Sample facilities</span>
+              <div className="tag-list">
+                {cafe.facilities.map((item) => (
+                  <span className="cafe-tag" key={item}>{item}</span>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="tag-list">
+              {cafe.categories.slice(0, 2).map((tag) => (
+                <span className="cafe-tag" key={tag}>{tag}</span>
+              ))}
+            </div>
+          )}
           <button
             className="details-link"
             onClick={() => onViewDetails(cafe)}
