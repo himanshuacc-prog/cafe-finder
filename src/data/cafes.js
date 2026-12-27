@@ -2,11 +2,21 @@ export const cafes = [
   {
     id: 'the-quiet-corner',
     name: 'The Quiet Corner',
-    district: 'Kathmandu',
+    district: 'Lalitpur',
     neighborhood: 'Jhamsikhel',
+    sampleCoordinates: [27.6726, 85.3139],
     price: 'NPR 350–800',
+    priceMax: 800,
     categories: ['Study Mode', 'Budget Mode'],
     tags: ['Quiet', 'Coffee', 'Work-friendly'],
+    amenities: {
+      sampleAvailable: ['Wi-Fi', 'Charging', 'Quiet seating', 'Comfortable seating'],
+      unavailable: [],
+      unknown: ['Step-free access', 'Pet policy'],
+    },
+    address: { street: { status: 'unknown', value: null } },
+    hours: { status: 'unknown', schedule: null },
+    atmosphere: ['Quiet', 'Cosy'],
     description:
       'A calm, leafy-feeling spot for slow mornings, a good book, or a change of scenery.',
     image:
@@ -18,9 +28,19 @@ export const cafes = [
     name: 'Common Ground',
     district: 'Lalitpur',
     neighborhood: 'Pulchowk',
+    sampleCoordinates: [27.6773, 85.318],
     price: 'NPR 400–900',
+    priceMax: 900,
     categories: ['Hangout Mode', 'Aesthetic Mode'],
     tags: ['Brunch', 'Good company', 'Bright'],
+    amenities: {
+      sampleAvailable: ['Wi-Fi', 'Group seating', 'Outdoor seating'],
+      unavailable: ['Charging'],
+      unknown: ['Step-free access', 'Pet policy', 'Quiet seating', 'Comfortable seating'],
+    },
+    address: { street: { status: 'unknown', value: null } },
+    hours: { status: 'unknown', schedule: null },
+    atmosphere: ['Social', 'Bright'],
     description:
       'An easygoing kind of place for long conversations and catching up over something delicious.',
     image:
@@ -30,11 +50,21 @@ export const cafes = [
   {
     id: 'little-window',
     name: 'The Little Window',
-    district: 'Kathmandu',
+    district: 'Lalitpur',
     neighborhood: 'Patan',
+    sampleCoordinates: [27.6737, 85.3252],
     price: 'NPR 250–650',
+    priceMax: 650,
     categories: ['Budget Mode', 'Study Mode'],
     tags: ['Cosy', 'Coffee', 'Low-key'],
+    amenities: {
+      sampleAvailable: ['Wi-Fi', 'Charging', 'Comfortable seating'],
+      unavailable: [],
+      unknown: ['Step-free access', 'Pet policy', 'Quiet seating'],
+    },
+    address: { street: { status: 'unknown', value: null } },
+    hours: { status: 'unknown', schedule: null },
+    atmosphere: ['Quiet', 'Cosy'],
     description:
       'A small neighbourhood hideaway for an unhurried coffee and a little time to yourself.',
     image:
@@ -46,9 +76,19 @@ export const cafes = [
     name: 'Terracotta Table',
     district: 'Bhaktapur',
     neighborhood: 'Taumadhi',
+    sampleCoordinates: [27.671, 85.4298],
     price: 'NPR 450–1,000',
+    priceMax: 1000,
     categories: ['Aesthetic Mode', 'Hangout Mode'],
     tags: ['Design-led', 'Slow afternoons', 'Local feel'],
+    amenities: {
+      sampleAvailable: ['Outdoor seating', 'Group seating'],
+      unavailable: ['Wi-Fi'],
+      unknown: ['Step-free access', 'Pet policy', 'Charging', 'Quiet seating', 'Comfortable seating'],
+    },
+    address: { street: { status: 'unknown', value: null } },
+    hours: { status: 'unknown', schedule: null },
+    atmosphere: ['Design-led', 'Relaxed'],
     description:
       'Textured walls, thoughtful little details, and room to make an afternoon of it.',
     image:
@@ -60,9 +100,19 @@ export const cafes = [
     name: 'Greenhouse Coffee',
     district: 'Lalitpur',
     neighborhood: 'Sanepa',
+    sampleCoordinates: [27.6785, 85.3037],
     price: 'NPR 350–850',
+    priceMax: 850,
     categories: ['Study Mode', 'Aesthetic Mode'],
     tags: ['Plants', 'Bright', 'Coffee'],
+    amenities: {
+      sampleAvailable: ['Wi-Fi', 'Charging', 'Outdoor seating', 'Comfortable seating'],
+      unavailable: [],
+      unknown: ['Step-free access', 'Pet policy', 'Quiet seating'],
+    },
+    address: { street: { status: 'unknown', value: null } },
+    hours: { status: 'unknown', schedule: null },
+    atmosphere: ['Plant-filled', 'Bright'],
     description:
       'A light-filled nook with leafy corners, made for fresh ideas and second cups.',
     image:
@@ -74,9 +124,19 @@ export const cafes = [
     name: 'After Hours',
     district: 'Kathmandu',
     neighborhood: 'Thamel',
+    sampleCoordinates: [27.7154, 85.3123],
     price: 'NPR 500–1,100',
-    categories: ['Hangout Mode', 'Budget Mode'],
+    priceMax: 1100,
+    categories: ['Hangout Mode'],
     tags: ['Gatherings', 'Relaxed', 'All-day'],
+    amenities: {
+      sampleAvailable: ['Outdoor seating', 'Group seating'],
+      unavailable: ['Wi-Fi', 'Charging', 'Quiet seating', 'Comfortable seating'],
+      unknown: ['Step-free access', 'Pet policy'],
+    },
+    address: { street: { status: 'unknown', value: null } },
+    hours: { status: 'unknown', schedule: null },
+    atmosphere: ['Social', 'Relaxed'],
     description:
       'A relaxed meeting point for making plans, sharing plates, and staying a little longer.',
     image:
