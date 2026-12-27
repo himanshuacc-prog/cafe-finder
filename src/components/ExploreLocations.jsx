@@ -43,6 +43,7 @@ function ExploreLocations({ onLocationSelect }) {
       <div className="location-grid">
         {locations.map((place, index) => (
           <button
+            aria-label={`Explore cafes in ${place.name}`}
             className={`location-card location-card-${index + 1}`}
             key={place.name}
             onClick={() => onLocationSelect(place.name)}

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Coffee } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import CafeCard from './components/CafeCard.jsx'
 import DiscoveryCategories from './components/DiscoveryCategories.jsx'
 import CafeDetailsPage from './components/CafeDetailsPage.jsx'
@@ -60,18 +60,22 @@ function App() {
   const currentCafeName = currentCafe?.name
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('Kathmandu Valley')
-  const [category, setCategory] = useState('')
   const [pendingAnchor, setPendingAnchor] = useState('')
+  const [pendingTopScroll, setPendingTopScroll] = useState(false)
   const [favoriteState, setFavoriteState] = useState(readStoredFavorites)
   const favorites = favoriteState.ids
   const [favoriteStorageError, setFavoriteStorageError] = useState(favoriteState.error)
-  const [favoritesOnly, setFavoritesOnly] = useState(false)
-  const [ctaImageFailed, setCtaImageFailed] = useState(false)
 
   useEffect(() => {
     const syncPageWithLocation = () => {
       setRoute(resolveRoute())
-      window.scrollTo(0, 0)
+      if (window.location.hash) {
+        setPendingTopScroll(false)
+        setPendingAnchor(decodeURIComponent(window.location.hash.slice(1)))
+      } else {
+        setPendingAnchor('')
+        setPendingTopScroll(true)
+      }
     }
 
     window.addEventListener('popstate', syncPageWithLocation)
@@ -103,10 +107,15 @@ function App() {
   }, [currentCafeName, currentPage, pendingAnchor])
 
   useEffect(() => {
-    if (currentPage === 'home' && favoritesOnly) {
-      document.getElementById('cafes')?.scrollIntoView({ behavior: 'smooth' })
-    }
-  }, [currentPage, favoritesOnly])
+    if (!pendingTopScroll) return undefined
+
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo(0, 0)
+      setPendingTopScroll(false)
+    })
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [pendingTopScroll, route])
 
   const navigateTo = (path) => {
     const destination = new URL(path, window.location.origin)
@@ -122,10 +131,11 @@ function App() {
     }
     setRoute(resolveRoute(normalizedPath))
     if (destination.hash) {
+      setPendingTopScroll(false)
       setPendingAnchor(decodeURIComponent(destination.hash.slice(1)))
     } else {
       setPendingAnchor('')
-      window.scrollTo(0, 0)
+      setPendingTopScroll(true)
     }
   }
 
@@ -133,49 +143,25 @@ function App() {
     navigateTo(`/cafes/${encodeURIComponent(cafe.id)}`)
   }
 
-  const filteredCafes = useMemo(() => {
-    const searchTerm = query.trim().toLowerCase()
-
-    return cafes.filter((cafe) => {
-      const matchesSearch =
-        !searchTerm ||
-        [cafe.name, cafe.neighborhood, cafe.district, cafe.description, ...cafe.tags]
-          .join(' ')
-          .toLowerCase()
-          .includes(searchTerm)
-      const matchesLocation =
-        location === 'Kathmandu Valley' || cafe.district === location
-      const matchesCategory = !category || cafe.categories.includes(category)
-      const matchesFavorite = !favoritesOnly || favorites.includes(cafe.id)
-
-      return matchesSearch && matchesLocation && matchesCategory && matchesFavorite
-    })
-  }, [category, favorites, favoritesOnly, location, query])
-
-  const scrollToCafes = () => {
-    document.getElementById('cafes')?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   const searchCafes = (event) => {
     event.preventDefault()
-    setCategory('')
-    setFavoritesOnly(false)
-    scrollToCafes()
+    const params = new URLSearchParams()
+    if (query.trim()) params.set('q', query.trim())
+    if (location !== 'Kathmandu Valley') {
+      params.set('location', location.toLowerCase())
+    }
+    const search = params.toString()
+    navigateTo(`/explore${search ? `?${search}` : ''}`)
   }
 
-  const chooseCategory = (nextCategory) => {
-    setCategory((current) => (current === nextCategory ? '' : nextCategory))
-    setQuery('')
-    setFavoritesOnly(false)
-    scrollToCafes()
+  const chooseCategory = (mode) => {
+    const modeSlug = mode.replace(/\s+Mode$/, '').toLowerCase()
+    navigateTo(`/explore?mode=${encodeURIComponent(modeSlug)}`)
   }
 
-  const chooseLocation = (nextLocation) => {
-    setLocation(nextLocation)
-    setQuery('')
-    setCategory('')
-    setFavoritesOnly(false)
-    scrollToCafes()
+  const chooseLocation = (district) => {
+    const locationSlug = district.toLowerCase().replace(/\s+/g, '-')
+    navigateTo(`/explore?location=${encodeURIComponent(locationSlug)}`)
   }
 
   const toggleFavorite = (id) => {
@@ -193,30 +179,8 @@ function App() {
   }
 
   const showFavorites = () => {
-    setFavoritesOnly(true)
-    setCategory('')
-    setQuery('')
-    setLocation('Kathmandu Valley')
-    if (currentPage !== 'home') {
-      navigateTo('/')
-    } else {
-      scrollToCafes()
-    }
+    navigateTo('/explore?favorites=true')
   }
-
-  const resetFilters = () => {
-    setQuery('')
-    setLocation('Kathmandu Valley')
-    setCategory('')
-    setFavoritesOnly(false)
-  }
-
-  const hasHomeFilters = Boolean(
-    category ||
-    favoritesOnly ||
-    query.trim() ||
-    location !== 'Kathmandu Valley',
-  )
 
   if (currentPage === 'detail') {
     return (
@@ -256,6 +220,7 @@ function App() {
           <ExploreCafesPage
             cafes={cafes}
             favorites={favorites}
+            key={window.location.search}
             onFavoriteToggle={toggleFavorite}
             onViewDetails={openCafe}
           />
@@ -301,7 +266,6 @@ function App() {
           onSearch={searchCafes}
         />
         <DiscoveryCategories
-          activeCategory={category}
           onCategorySelect={chooseCategory}
         />
 
@@ -309,28 +273,15 @@ function App() {
           <div className="section-heading featured-heading">
             <div>
               <span className="eyebrow">A GOOD PLACE TO BEGIN</span>
-              <h2>
-                {favoritesOnly
-                  ? 'Your saved places'
-                  : category
-                    ? `${category} cafes`
-                    : 'A few local favourites'}
-              </h2>
-              <p>
-                {favoritesOnly
-                  ? 'Your personal shortlist, all in one place.'
-                  : 'A little inspiration for wherever the day takes you.'}
-              </p>
+              <h2>A few local favourites</h2>
+              <p>A little inspiration for wherever the day takes you.</p>
             </div>
             <button
               className="text-link"
-              onClick={() => {
-                if (hasHomeFilters) resetFilters()
-                else navigateTo('/explore')
-              }}
+              onClick={() => navigateTo('/explore')}
               type="button"
             >
-              {hasHomeFilters ? 'See all cafes' : 'Explore all'}
+              Explore all
               <ArrowRight size={17} strokeWidth={1.8} />
             </button>
           </div>
@@ -340,77 +291,21 @@ function App() {
             Preview listings — sample data, not verified venue information.
           </p>
 
-          {filteredCafes.length > 0 ? (
-            <div className="cafe-grid">
-              {filteredCafes.map((cafe, index) => (
-                <CafeCard
-                  key={cafe.id}
-                  cafe={cafe}
-                  index={index}
-                  isFavorite={favorites.includes(cafe.id)}
-                  onFavoriteToggle={toggleFavorite}
-                  onViewDetails={openCafe}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <span className="empty-state-icon"><Coffee size={19} /></span>
-              <h3>
-                {favoritesOnly
-                  ? 'Your shortlist is waiting.'
-                  : 'No cafes found just yet.'}
-              </h3>
-              <p>
-                {favoritesOnly
-                  ? 'Tap the heart on a cafe you like and it will show up here.'
-                  : 'Try another search or loosen up your filters.'}
-              </p>
-              <button className="button button-dark" onClick={resetFilters} type="button">
-                Browse all cafes
-              </button>
-            </div>
-          )}
+          <div className="cafe-grid">
+            {cafes.map((cafe, index) => (
+              <CafeCard
+                key={cafe.id}
+                cafe={cafe}
+                index={index}
+                isFavorite={favorites.includes(cafe.id)}
+                onFavoriteToggle={toggleFavorite}
+                onViewDetails={openCafe}
+              />
+            ))}
+          </div>
         </section>
 
         <ExploreLocations onLocationSelect={chooseLocation} />
-
-        <section className="closing-cta section-wrap" id="about">
-          <div className="cta-copy">
-            <span className="eyebrow eyebrow-light">YOUR NEXT LITTLE ESCAPE</span>
-            <h2>There’s a table with your name on it.</h2>
-            <p>
-              Find a new corner of the valley to call your own. Your next
-              favourite cafe is closer than you think.
-            </p>
-            <button
-              className="button button-cream"
-              onClick={() => {
-                resetFilters()
-                scrollToCafes()
-              }}
-              type="button"
-            >
-              Find your cafe <ArrowRight size={17} />
-            </button>
-          </div>
-          <div
-            aria-label={ctaImageFailed ? 'Sample cafe photo unavailable. A slower kind of afternoon.' : undefined}
-            className={`cta-image-wrap${ctaImageFailed ? ' has-fallback' : ''}`}
-            role={ctaImageFailed ? 'img' : undefined}
-          >
-            {!ctaImageFailed && (
-              <img
-                src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1000&q=85"
-                alt="Sunlight falling across a cozy cafe table"
-                loading="lazy"
-                onError={() => setCtaImageFailed(true)}
-              />
-            )}
-            <span className="cta-image-caption">A slower kind of afternoon</span>
-          </div>
-          <span className="cta-ornament" aria-hidden="true">✳</span>
-        </section>
       </main>
       <Footer onNavigate={navigateTo} />
     </div>

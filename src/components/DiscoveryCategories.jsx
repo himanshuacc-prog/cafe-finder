@@ -36,7 +36,7 @@ const categories = [
   },
 ]
 
-function DiscoveryCategories({ activeCategory, onCategorySelect }) {
+function DiscoveryCategories({ onCategorySelect }) {
   return (
     <section className="discovery-section" id="discover">
       <div className="section-wrap">
@@ -50,8 +50,7 @@ function DiscoveryCategories({ activeCategory, onCategorySelect }) {
         <div className="category-grid">
           {categories.map(({ id, number, title, description, icon: Icon, tint }) => (
             <button
-              aria-pressed={activeCategory === id}
-              className={`category-card category-${tint}${activeCategory === id ? ' is-active' : ''}`}
+              className={`category-card category-${tint}`}
               key={id}
               onClick={() => onCategorySelect(id)}
               type="button"
