@@ -179,6 +179,50 @@ select:focus-visible {
   cursor: pointer;
 }
 
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #5d6059;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.theme-switch-track {
+  width: 35px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: #d7d9d0;
+  transition: background 180ms ease;
+}
+
+.theme-switch-thumb {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fffefa;
+  color: var(--green);
+  transform: translateX(0);
+  transition: transform 180ms ease;
+}
+
+.theme-toggle[aria-checked='true'] .theme-switch-track {
+  background: var(--green);
+}
+
+.theme-toggle[aria-checked='true'] .theme-switch-thumb {
+  transform: translateX(15px);
+}
+
 .nav-cta {
   min-height: 42px;
   display: inline-flex;
@@ -1541,11 +1585,16 @@ select:focus-visible {
   }
 
   .nav-links a,
-  .nav-favorites {
+  .nav-favorites,
+  .theme-toggle {
     min-height: 44px;
     justify-content: flex-start;
     border-bottom: 1px solid #eae8df;
     text-align: left;
+  }
+
+  .theme-toggle {
+    justify-content: space-between;
   }
 
   .nav-cta {
@@ -1952,6 +2001,207 @@ select:focus-visible {
   .dialog-content h2 {
     font-size: 29px;
   }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  color: #e9eee8;
+  background: #171c19;
+  --paper: #171c19;
+  --paper-deep: #202722;
+  --ink: #e9eee8;
+  --muted: #b2b9b1;
+  --green: #a8c6ad;
+  --green-deep: #85a88c;
+  --line: #39463d;
+}
+
+:root[data-theme='dark'] body,
+:root[data-theme='dark'] .site-shell {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] .site-header {
+  border-color: rgb(168 198 173 / 13%);
+  background: rgb(23 28 25 / 95%);
+}
+
+:root[data-theme='dark'] .nav-content,
+:root[data-theme='dark'] .search-panel,
+:root[data-theme='dark'] .floating-note,
+:root[data-theme='dark'] .cafe-card,
+:root[data-theme='dark'] .study-score,
+:root[data-theme='dark'] .amenity-status-card,
+:root[data-theme='dark'] .explore-search-form,
+:root[data-theme='dark'] .explore-filter select,
+:root[data-theme='dark'] .dialog-close {
+  border-color: var(--line);
+  background-color: #252e28;
+}
+
+:root[data-theme='dark'] .discovery-section,
+:root[data-theme='dark'] .explore-controls,
+:root[data-theme='dark'] .site-footer {
+  background: var(--paper-deep);
+}
+
+:root[data-theme='dark'] .nav-links a,
+:root[data-theme='dark'] .nav-favorites,
+:root[data-theme='dark'] .theme-toggle {
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] .category-sage,
+:root[data-theme='dark'] .category-clay,
+:root[data-theme='dark'] .category-butter,
+:root[data-theme='dark'] .category-mauve {
+  border-color: rgb(168 198 173 / 13%);
+  background: #29332c;
+}
+
+:root[data-theme='dark'] .study-score-compact,
+:root[data-theme='dark'] .empty-state,
+:root[data-theme='dark'] .detail-fact-card,
+:root[data-theme='dark'] .detail-directions-card {
+  background: #252e28;
+}
+
+:root[data-theme='dark'] .cafe-tag,
+:root[data-theme='dark'] .amenity-chip,
+:root[data-theme='dark'] .explore-map-count,
+:root[data-theme='dark'] .floating-note-icon,
+:root[data-theme='dark'] .detail-fact-icon,
+:root[data-theme='dark'] .empty-state-icon {
+  background: #303e33;
+}
+
+:root[data-theme='dark'] .category-icon,
+:root[data-theme='dark'] .detail-fact-card,
+:root[data-theme='dark'] .detail-directions-card,
+:root[data-theme='dark'] .amenity-status-card,
+:root[data-theme='dark'] .study-score {
+  border-color: var(--line);
+}
+
+:root[data-theme='dark'] .explore-intro-art {
+  background: #29332c;
+}
+
+:root[data-theme='dark'] .explore-art-ring {
+  border-color: #526055;
+}
+
+:root[data-theme='dark'] .explore-art-icon {
+  background: #35463a;
+}
+
+:root[data-theme='dark'] .explore-art-caption {
+  background: #303a32;
+}
+
+:root[data-theme='dark'] .explore-map-frame,
+:root[data-theme='dark'] .explore-map {
+  border-color: var(--line);
+  background: #252e28;
+}
+
+:root[data-theme='dark'] .explore-map .leaflet-control-attribution {
+  color: #e9eee8;
+  background: rgb(37 46 40 / 94%);
+}
+
+:root[data-theme='dark'] .detail-save-button:hover,
+:root[data-theme='dark'] .detail-save-button.is-favorite {
+  border-color: #526055;
+  background: #303e33;
+}
+
+:root[data-theme='dark'] .hero-photo-frame,
+:root[data-theme='dark'] .cafe-image-wrap,
+:root[data-theme='dark'] .detail-photo-frame {
+  background: #29332c;
+}
+
+:root[data-theme='dark'] .favorite-button {
+  background: rgb(37 46 40 / 94%);
+}
+
+:root[data-theme='dark'] .avatar-stack span,
+:root[data-theme='dark'] .avatar-stack span:nth-child(2),
+:root[data-theme='dark'] .avatar-stack span:nth-child(3) {
+  background: #303e33;
+}
+
+:root[data-theme='dark'] .nav-cta,
+:root[data-theme='dark'] .search-submit,
+:root[data-theme='dark'] .explore-search-button,
+:root[data-theme='dark'] .button-dark {
+  background: #3e6249;
+  color: #fff;
+}
+
+:root[data-theme='dark'] .nav-cta:hover,
+:root[data-theme='dark'] .search-submit:hover,
+:root[data-theme='dark'] .explore-search-button:hover,
+:root[data-theme='dark'] .button-dark:hover {
+  background: #50775a;
+}
+
+:root[data-theme='dark'] .brand-mark {
+  background: #3e6249;
+  color: #fff;
+}
+
+:root[data-theme='dark'] .theme-switch-track {
+  background: #607464;
+}
+
+:root[data-theme='dark'] .theme-switch-thumb {
+  background: #e9eee8;
+  color: #23372a;
+}
+
+:root[data-theme='dark'] .hero-stamp {
+  background: #514332;
+}
+
+:root[data-theme='dark'] .image-fallback,
+:root[data-theme='dark'] .hero-image-fallback,
+:root[data-theme='dark'] .detail-photo-loading,
+:root[data-theme='dark'] .detail-photo-fallback {
+  background: linear-gradient(145deg, #303a32, #405244);
+}
+
+:root[data-theme='dark'] .location-card :is(.location-count, .location-name, .location-subtitle, .location-action, .location-corner-icon),
+:root[data-theme='dark'] .photo-caption,
+:root[data-theme='dark'] .sample-label,
+:root[data-theme='dark'] .detail-photo-label {
+  color: #fff;
+}
+
+:root[data-theme='dark'] .site-shell :is(h1, h2, h3, h4, p, a, button, input, select, option, span, small, strong, label, li) {
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] .site-shell .theme-toggle .theme-switch-thumb {
+  color: #23372a;
+}
+
+:root[data-theme='dark'] .location-card :is(.location-count, .location-name, .location-subtitle, .location-action, .location-corner-icon),
+:root[data-theme='dark'] .photo-caption,
+:root[data-theme='dark'] .sample-label,
+:root[data-theme='dark'] .detail-photo-label,
+:root[data-theme='dark'] .nav-cta,
+:root[data-theme='dark'] .search-submit,
+:root[data-theme='dark'] .explore-search-button,
+:root[data-theme='dark'] .button-dark,
+:root[data-theme='dark'] .brand-mark {
+  color: #fff;
+}
+
+:root[data-theme='dark'] input::placeholder {
+  color: #aeb8af;
 }
 
 .explore-map-section {

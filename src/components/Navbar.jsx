@@ -1,7 +1,13 @@
-import { Coffee, Heart, Menu, X } from 'lucide-react'
+import { Coffee, Heart, Menu, Moon, Sun, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
+function Navbar({
+  currentPage = 'home',
+  isDarkMode,
+  onFavoritesClick,
+  onNavigate,
+  onThemeToggle,
+}) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef(null)
 
@@ -76,6 +82,24 @@ function Navbar({ currentPage = 'home', onFavoritesClick, onNavigate }) {
               type="button"
             >
               <Heart size={15} strokeWidth={1.8} /> Favorites
+            </button>
+            <button
+              aria-checked={isDarkMode}
+              aria-label="Dark mode"
+              className="theme-toggle"
+              onClick={() => {
+                onThemeToggle()
+                closeMenu()
+              }}
+              role="switch"
+              type="button"
+            >
+              <span>Dark mode</span>
+              <span className="theme-switch-track" aria-hidden="true">
+                <span className="theme-switch-thumb">
+                  {isDarkMode ? <Moon size={12} /> : <Sun size={12} />}
+                </span>
+              </span>
             </button>
             <a
               href={currentPage === 'home' ? '#footer' : '/#footer'}

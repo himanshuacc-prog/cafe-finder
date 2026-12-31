@@ -13,7 +13,25 @@ import { cafes } from './data/cafes.js'
 import './App.css'
 
 const FAVORITES_STORAGE_KEY = 'cafe-finder-favorites'
+const THEME_STORAGE_KEY = 'cafe-finder-theme'
 const cafeIds = new Set(cafes.map((cafe) => cafe.id))
+
+function readStoredTheme() {
+  try {
+    const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (storedTheme === null) return { isDarkMode: true, error: '' }
+    if (storedTheme === 'dark' || storedTheme === 'light') {
+      return { isDarkMode: storedTheme === 'dark', error: '' }
+    }
+
+    throw new TypeError('Stored theme must be "dark" or "light".')
+  } catch {
+    return {
+      isDarkMode: true,
+      error: 'Saved display preference could not be loaded. Dark mode is enabled for this session.',
+    }
+  }
+}
 
 function readStoredFavorites() {
   try {
@@ -62,9 +80,19 @@ function App() {
   const [location, setLocation] = useState('Kathmandu Valley')
   const [pendingAnchor, setPendingAnchor] = useState('')
   const [pendingTopScroll, setPendingTopScroll] = useState(false)
+  const [themeState, setThemeState] = useState(readStoredTheme)
+  const isDarkMode = themeState.isDarkMode
   const [favoriteState, setFavoriteState] = useState(readStoredFavorites)
   const favorites = favoriteState.ids
   const [favoriteStorageError, setFavoriteStorageError] = useState(favoriteState.error)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = isDarkMode ? 'dark' : 'light'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      isDarkMode ? '#171c19' : '#f8f7f2',
+    )
+  }, [isDarkMode])
 
   useEffect(() => {
     const syncPageWithLocation = () => {
@@ -182,16 +210,32 @@ function App() {
     navigateTo('/explore?favorites=true')
   }
 
+  const toggleTheme = () => {
+    const nextIsDarkMode = !isDarkMode
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextIsDarkMode ? 'dark' : 'light')
+      setThemeState({ isDarkMode: nextIsDarkMode, error: '' })
+    } catch {
+      setThemeState({
+        isDarkMode: nextIsDarkMode,
+        error: 'Display preference could not be saved in this browser.',
+      })
+    }
+  }
+  const storageNotice = [favoriteStorageError, themeState.error].filter(Boolean).join(' ')
+
   if (currentPage === 'detail') {
     return (
       <div className="site-shell min-h-screen">
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <Navbar
           currentPage="detail"
+          isDarkMode={isDarkMode}
           onFavoritesClick={showFavorites}
           onNavigate={navigateTo}
+          onThemeToggle={toggleTheme}
         />
-        <FavoritesStorageNotice message={favoriteStorageError} />
+        <FavoritesStorageNotice message={storageNotice} />
         <main id="main-content" tabIndex="-1">
           <CafeDetailsPage
             cafe={currentCafe}
@@ -212,10 +256,12 @@ function App() {
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <Navbar
           currentPage="explore"
+          isDarkMode={isDarkMode}
           onFavoritesClick={showFavorites}
           onNavigate={navigateTo}
+          onThemeToggle={toggleTheme}
         />
-        <FavoritesStorageNotice message={favoriteStorageError} />
+        <FavoritesStorageNotice message={storageNotice} />
         <main id="main-content" tabIndex="-1">
           <ExploreCafesPage
             cafes={cafes}
@@ -236,10 +282,12 @@ function App() {
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <Navbar
           currentPage="not-found"
+          isDarkMode={isDarkMode}
           onFavoritesClick={showFavorites}
           onNavigate={navigateTo}
+          onThemeToggle={toggleTheme}
         />
-        <FavoritesStorageNotice message={favoriteStorageError} />
+        <FavoritesStorageNotice message={storageNotice} />
         <main id="main-content" tabIndex="-1">
           <NotFoundPage onNavigate={navigateTo} />
         </main>
@@ -253,10 +301,12 @@ function App() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navbar
         currentPage="home"
+        isDarkMode={isDarkMode}
         onFavoritesClick={showFavorites}
         onNavigate={navigateTo}
+        onThemeToggle={toggleTheme}
       />
-      <FavoritesStorageNotice message={favoriteStorageError} />
+      <FavoritesStorageNotice message={storageNotice} />
       <main id="main-content" tabIndex="-1">
         <Hero
           query={query}
