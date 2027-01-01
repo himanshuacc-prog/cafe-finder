@@ -106,7 +106,7 @@ select:focus-visible {
 }
 
 .navbar {
-  min-height: 78px;
+  min-height: 70px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -155,8 +155,7 @@ select:focus-visible {
   gap: 34px;
 }
 
-.nav-links a,
-.nav-favorites {
+.nav-links a {
   padding: 8px 0;
   border: 0;
   background: transparent;
@@ -167,16 +166,8 @@ select:focus-visible {
   transition: color 180ms ease;
 }
 
-.nav-links a:hover,
-.nav-favorites:hover {
+.nav-links a:hover {
   color: var(--green);
-}
-
-.nav-favorites {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
 }
 
 .theme-toggle {
@@ -763,7 +754,7 @@ select:focus-visible {
   font-size: 14px;
 }
 
-.favorite-storage-notice {
+.storage-notice {
   margin-block: 12px;
   padding: 11px 14px;
   border-left: 3px solid #a17a4d;
@@ -827,31 +818,6 @@ select:focus-visible {
 
 .cafe-card:hover .cafe-image {
   transform: scale(1.045);
-}
-
-.favorite-button {
-  position: absolute;
-  top: 13px;
-  right: 13px;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(255 254 250 / 94%);
-  color: #686a60;
-  cursor: pointer;
-  transition: color 180ms ease, transform 180ms ease, background 180ms ease;
-}
-
-.favorite-button:hover {
-  transform: scale(1.06);
-  color: #9a5b4e;
-}
-
-.favorite-button.is-favorite {
-  color: #a45248;
 }
 
 .sample-label {
@@ -1420,10 +1386,6 @@ select:focus-visible {
   font-size: 14px;
 }
 
-.dialog-favorite {
-  margin-top: 19px;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1585,7 +1547,6 @@ select:focus-visible {
   }
 
   .nav-links a,
-  .nav-favorites,
   .theme-toggle {
     min-height: 44px;
     justify-content: flex-start;
@@ -2027,7 +1988,7 @@ select:focus-visible {
   background: rgb(23 28 25 / 95%);
 }
 
-:root[data-theme='dark'] .nav-content,
+
 :root[data-theme='dark'] .search-panel,
 :root[data-theme='dark'] .floating-note,
 :root[data-theme='dark'] .cafe-card,
@@ -2047,7 +2008,6 @@ select:focus-visible {
 }
 
 :root[data-theme='dark'] .nav-links a,
-:root[data-theme='dark'] .nav-favorites,
 :root[data-theme='dark'] .theme-toggle {
   color: var(--ink);
 }
@@ -2111,20 +2071,10 @@ select:focus-visible {
   background: rgb(37 46 40 / 94%);
 }
 
-:root[data-theme='dark'] .detail-save-button:hover,
-:root[data-theme='dark'] .detail-save-button.is-favorite {
-  border-color: #526055;
-  background: #303e33;
-}
-
 :root[data-theme='dark'] .hero-photo-frame,
 :root[data-theme='dark'] .cafe-image-wrap,
 :root[data-theme='dark'] .detail-photo-frame {
   background: #29332c;
-}
-
-:root[data-theme='dark'] .favorite-button {
-  background: rgb(37 46 40 / 94%);
 }
 
 :root[data-theme='dark'] .avatar-stack span,
@@ -2471,32 +2421,6 @@ select:focus-visible {
   color: #62533e;
   font-size: 15px;
   font-weight: 600;
-}
-
-.detail-save-button {
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 19px;
-  padding: 0 14px;
-  border: 1px solid #d9ddd3;
-  background: transparent;
-  color: var(--green);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 180ms ease, border-color 180ms ease;
-}
-
-.detail-save-button:hover,
-.detail-save-button.is-favorite {
-  border-color: #d3ddd0;
-  background: #edf0e8;
-}
-
-.detail-save-button.is-favorite {
-  color: #9a5b4e;
 }
 
 .detail-photo-frame {
@@ -3118,6 +3042,34 @@ select:focus-visible {
   margin: 23px 0 10px;
   color: #88877d;
   font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.explore-filter-heading::-webkit-details-marker {
+  display: none;
+}
+
+.explore-filter-dropdown {
+  margin-top: 23px;
+}
+
+.explore-filter-dropdown .explore-filter-heading {
+  margin: 0 0 10px;
+}
+
+.explore-filter-summary-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.explore-filter-summary-help svg {
+  transition: transform 180ms ease;
+}
+
+.explore-filter-dropdown[open] .explore-filter-summary-help svg {
+  transform: rotate(180deg);
 }
 
 .explore-filter-heading > span:first-child {

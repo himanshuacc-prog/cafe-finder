@@ -29,14 +29,9 @@ function Footer({ currentPage = 'home', onNavigate }) {
               <span className="brand-mark"><Coffee size={19} strokeWidth={1.8} /></span>
               <span className="brand-name">cafe<span>finder</span></span>
             </a>
-            <p>
-              A little guide to finding your kind of cafe, somewhere in
-              Kathmandu Valley.
-            </p>
-            <span className="footer-place">Made with care in Kathmandu, Nepal</span>
           </div>
           <div className="footer-nav-column">
-            <span className="footer-label">FIND YOUR WAY</span>
+            <span className="footer-label">GOTO</span>
             <a href={homeHref('home')} onClick={(event) => navigateHomeSection(event, 'home')}>Home</a>
             <a href="/explore">Explore cafes</a>
             <a href={homeHref('discover')} onClick={(event) => navigateHomeSection(event, 'discover')}>Explore by mood</a>
@@ -45,7 +40,6 @@ function Footer({ currentPage = 'home', onNavigate }) {
           </div>
           <div className="footer-nav-column">
             <span className="footer-label">THE PROJECT</span>
-            <a href={homeHref('footer')} onClick={(event) => navigateHomeSection(event, 'footer')}>About Cafe Finder</a>
             <a href={homeHref('discover')} onClick={(event) => navigateHomeSection(event, 'discover')}>How it works <ArrowUpRight size={13} /></a>
             <span className="footer-social-note">A student project, growing locally.</span>
           </div>
@@ -57,7 +51,6 @@ function Footer({ currentPage = 'home', onNavigate }) {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Cafe Finder. Made for Kathmandu Valley.</span>
-          <a href={topHref}>Back to top ↑</a>
           <span className="footer-demo">Preview experience · Sample listings</span>
         </div>
       </div>

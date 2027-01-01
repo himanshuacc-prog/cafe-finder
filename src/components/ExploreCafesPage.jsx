@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Coffee, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, Coffee, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
 import CafeCard from './CafeCard.jsx'
 import ExploreCafeMap from './ExploreCafeMap.jsx'
 import { discoveryModes } from '../data/discoveryModes.js'
@@ -25,7 +25,6 @@ const emptyFilters = {
   budget: '',
   facility: '',
   atmosphere: '',
-  favoritesOnly: false,
 }
 
 function slug(value) {
@@ -58,7 +57,6 @@ function readFilters(search, cafes) {
     budget,
     facility,
     atmosphere,
-    favoritesOnly: (params.get('favorites') || '').toLowerCase() === 'true',
   }
 }
 
@@ -75,15 +73,14 @@ function filtersToSearch(filters) {
   if (filters.budget) params.set('budget', filters.budget)
   if (filters.facility) params.set('facility', filters.facility)
   if (filters.atmosphere) params.set('atmosphere', filters.atmosphere)
-  if (filters.favoritesOnly) params.set('favorites', 'true')
   const search = params.toString()
   return search ? `?${search}` : ''
 }
 
-function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails }) {
+function ExploreCafesPage({ cafes, onViewDetails }) {
   const [filters, setFilters] = useState(() => readFilters(window.location.search, cafes))
   const queryEditStarted = useRef(false)
-  const { query, mode, location, budget, facility, atmosphere, favoritesOnly } = filters
+  const { query, mode, location, budget, facility, atmosphere } = filters
 
   const atmospheres = useMemo(
     () => [...new Set(cafes.flatMap((cafe) => cafe.atmosphere))].sort(),
@@ -142,7 +139,6 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
         !facility || cafe.amenities.sampleAvailable.includes(facility)
       const matchesAtmosphere =
         !atmosphere || cafe.atmosphere.includes(atmosphere)
-      const matchesFavorites = !favoritesOnly || favorites.includes(cafe.id)
 
       return (
         matchesSearch &&
@@ -150,14 +146,13 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
         matchesLocation &&
         matchesBudget &&
         matchesFacility &&
-        matchesAtmosphere &&
-        matchesFavorites
+        matchesAtmosphere
       )
     })
-  }, [atmosphere, budget, cafes, facility, favorites, favoritesOnly, location, mode, query])
+  }, [atmosphere, budget, cafes, facility, location, mode, query])
 
   const hasFilters = Boolean(
-    query || mode || location || budget || facility || atmosphere || favoritesOnly,
+    query || mode || location || budget || facility || atmosphere,
   )
 
   const clearFilters = () => {
@@ -176,12 +171,8 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
     <div className="explore-page">
       <section className="explore-intro section-wrap" id="explore-top">
         <div className="explore-intro-copy">
-          <span className="eyebrow">A LITTLE PLACE FOR EVERY KIND OF DAY</span>
+          <span className="eyebrow">A CAFE FOR EVERY KIND OF DAY</span>
           <h1>Find your next<br /><em>local favourite.</em></h1>
-          <p>
-            Browse sample cafe listings across Kathmandu Valley. Search by
-            name or neighbourhood, then narrow things down to your kind of place.
-          </p>
           <span className="explore-location-note">
             <MapPin size={15} strokeWidth={1.8} />
             Kathmandu Valley, Nepal
@@ -223,88 +214,79 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
             </button>
           </form>
 
-          <div className="explore-filter-heading">
-            <span><SlidersHorizontal size={14} /> FILTER YOUR FIND</span>
-            <span>Choose what matters for this visit.</span>
-          </div>
-          <div className="explore-filters">
-            <label className="explore-filter">
-              <span>Discovery mode</span>
-              <select
-                aria-label="Filter by mode"
-                onChange={(event) => updateFilter('mode', event.target.value)}
-                value={mode}
-              >
-                <option value="">Any mode</option>
-                {modes.map((item) => (
-                  <option key={item} value={item}>{item}</option>
-                ))}
-              </select>
-            </label>
-            <label className="explore-filter">
-              <span>District</span>
-              <select
-                aria-label="Filter by district"
-                onChange={(event) => updateFilter('location', event.target.value)}
-                value={location}
-              >
-                <option value="">All districts</option>
-                {districts.map((item) => (
-                  <option key={item} value={item}>{item}</option>
-                ))}
-              </select>
-            </label>
-            <label className="explore-filter">
-              <span>Budget · max estimate</span>
-              <select
-                aria-label="Filter by budget"
-                onChange={(event) => updateFilter('budget', event.target.value)}
-                value={budget}
-              >
-                <option value="">Any budget</option>
-                <option value="under800">NPR 800 or less</option>
-                <option value="between800And900">Over NPR 800–900</option>
-                <option value="over900">Over NPR 900</option>
-              </select>
-            </label>
-            <label className="explore-filter">
-              <span>Sample facilities</span>
-              <select
-                aria-label="Filter by facility"
-                onChange={(event) => updateFilter('facility', event.target.value)}
-                value={facility}
-              >
-                <option value="">Any facility</option>
-                {facilities.map((item) => (
-                  <option key={item} value={item}>{item}</option>
-                ))}
-              </select>
-            </label>
-            <label className="explore-filter">
-              <span>Atmosphere</span>
-              <select
-                aria-label="Filter by atmosphere"
-                onChange={(event) => updateFilter('atmosphere', event.target.value)}
-                value={atmosphere}
-              >
-                <option value="">Any atmosphere</option>
-                {atmospheres.map((item) => (
-                  <option key={item} value={item}>{item}</option>
-                ))}
-              </select>
-            </label>
-            <label className="explore-filter">
-              <span>Saved cafes</span>
-              <select
-                aria-label="Filter by saved cafes"
-                onChange={(event) => updateFilter('favoritesOnly', event.target.value === 'true')}
-                value={favoritesOnly ? 'true' : 'false'}
-              >
-                <option value="false">All cafes</option>
-                <option value="true">Favorites only</option>
-              </select>
-            </label>
-          </div>
+          <details className="explore-filter-dropdown">
+            <summary className="explore-filter-heading">
+              <span><SlidersHorizontal size={14} /> FILTERS</span>
+
+            </summary>
+            <div className="explore-filters">
+              <label className="explore-filter">
+                <span>Discovery mode</span>
+                <select
+                  aria-label="Filter by mode"
+                  onChange={(event) => updateFilter('mode', event.target.value)}
+                  value={mode}
+                >
+                  <option value="">Any mode</option>
+                  {modes.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="explore-filter">
+                <span>District</span>
+                <select
+                  aria-label="Filter by district"
+                  onChange={(event) => updateFilter('location', event.target.value)}
+                  value={location}
+                >
+                  <option value="">All districts</option>
+                  {districts.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="explore-filter">
+                <span>Budget · max estimate</span>
+                <select
+                  aria-label="Filter by budget"
+                  onChange={(event) => updateFilter('budget', event.target.value)}
+                  value={budget}
+                >
+                  <option value="">Any budget</option>
+                  <option value="under800">NPR 800 or less</option>
+                  <option value="between800And900">Over NPR 800–900</option>
+                  <option value="over900">Over NPR 900</option>
+                </select>
+              </label>
+              <label className="explore-filter">
+                <span>Sample facilities</span>
+                <select
+                  aria-label="Filter by facility"
+                  onChange={(event) => updateFilter('facility', event.target.value)}
+                  value={facility}
+                >
+                  <option value="">Any facility</option>
+                  {facilities.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="explore-filter">
+                <span>Atmosphere</span>
+                <select
+                  aria-label="Filter by atmosphere"
+                  onChange={(event) => updateFilter('atmosphere', event.target.value)}
+                  value={atmosphere}
+                >
+                  <option value="">Any atmosphere</option>
+                  {atmospheres.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -344,9 +326,7 @@ function ExploreCafesPage({ cafes, favorites, onFavoriteToggle, onViewDetails })
               <CafeCard
                 cafe={cafe}
                 index={index}
-                isFavorite={favorites.includes(cafe.id)}
                 key={cafe.id}
-                onFavoriteToggle={onFavoriteToggle}
                 onViewDetails={onViewDetails}
                 variant="explore"
               />

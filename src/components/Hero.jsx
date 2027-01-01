@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowRight, BookOpen, Coffee, MapPin, Search } from 'lucide-react'
 import useImageStatus from '../hooks/useImageStatus.js'
 
-const locations = ['Kathmandu Valley', 'Kathmandu', 'Lalitpur', 'Bhaktapur']
+const locations = ['Valley', 'Kathmandu', 'Lalitpur', 'Bhaktapur']
 
 function Hero({ query, location, onQueryChange, onLocationChange, onSearch }) {
   const { status: imageStatus, markLoaded, markError } = useImageStatus()
@@ -9,19 +9,15 @@ function Hero({ query, location, onQueryChange, onLocationChange, onSearch }) {
   return (
     <section className="hero-section section-wrap" id="home">
       <div className="hero-copy">
-        <span className="hero-kicker"><span /> GOOD COFFEE. GOOD COMPANY. GOOD PLACES.</span>
         <h1>Find Your<br /><em>Perfect Cafe.</em></h1>
-        <p className="hero-description">
-          From quiet study corners to lovely spaces for catching up, find a cafe
-          in Kathmandu Valley that feels just right for you.
-        </p>
+        <p className="hero-description">Discover cafes in Kathmandu Valley.</p>
         <form className="search-panel" onSubmit={onSearch}>
           <label className="search-field">
             <Search aria-hidden="true" size={19} strokeWidth={1.8} />
-            <span className="sr-only">Search cafes or neighbourhoods</span>
+            <span className="sr-only">Search cafes</span>
             <input
               onChange={(event) => onQueryChange(event.target.value)}
-              placeholder="Try “quiet”, “Patan”, or “coffee”"
+              placeholder="Search cafes"
               value={query}
             />
           </label>
@@ -45,7 +41,7 @@ function Hero({ query, location, onQueryChange, onLocationChange, onSearch }) {
             <span><BookOpen size={11} /></span>
             <span><MapPin size={11} /></span>
           </span>
-          <span>Made for your kind of Kathmandu day</span>
+
         </div>
       </div>
 
@@ -78,21 +74,12 @@ function Hero({ query, location, onQueryChange, onLocationChange, onSearch }) {
           )}
           <div className="photo-wash" />
           <div className="photo-caption">
-            <span className="caption-line" />
-            <span>YOUR NEXT FAVOURITE CORNER</span>
           </div>
-        </div>
-        <div className="floating-note">
-          <span className="floating-note-icon"><MapPin size={15} /></span>
-          <span><strong>Kathmandu Valley</strong><small>Worth wandering for</small></span>
-        </div>
-        <div className="hero-stamp" aria-hidden="true">
-          <span>FIND YOUR</span><strong>PLACE</strong><span>IN THE VALLEY</span>
         </div>
       </div>
 
       <a aria-label="Scroll to discover cafes" className="scroll-cue" href="#discover">
-        <ArrowDown size={15} /> SCROLL TO DISCOVER
+        <ArrowDown size={15} /> SCROLL DOWN
       </a>
     </section>
   )

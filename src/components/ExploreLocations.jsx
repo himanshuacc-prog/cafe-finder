@@ -32,12 +32,10 @@ function ExploreLocations({ onLocationSelect }) {
     <section className="locations-section section-wrap" id="locations">
       <div className="section-heading location-heading">
         <div>
-          <span className="eyebrow">THREE CITIES, COUNTLESS CORNERS</span>
-          <h2>Take the scenic route.</h2>
+          <h2>Explore the Kathmandu Valley</h2>
         </div>
         <p>
-          From familiar streets to somewhere new, there’s always another
-          neighbourhood to get to know.
+          Explore the Kathmandu Valley’s three main cities.
         </p>
       </div>
       <div className="location-grid">

@@ -12,9 +12,7 @@ import NotFoundPage from './components/NotFoundPage.jsx'
 import { cafes } from './data/cafes.js'
 import './App.css'
 
-const FAVORITES_STORAGE_KEY = 'cafe-finder-favorites'
 const THEME_STORAGE_KEY = 'cafe-finder-theme'
-const cafeIds = new Set(cafes.map((cafe) => cafe.id))
 
 function readStoredTheme() {
   try {
@@ -29,31 +27,6 @@ function readStoredTheme() {
     return {
       isDarkMode: true,
       error: 'Saved display preference could not be loaded. Dark mode is enabled for this session.',
-    }
-  }
-}
-
-function readStoredFavorites() {
-  try {
-    const storedFavorites = window.localStorage.getItem(FAVORITES_STORAGE_KEY)
-    if (storedFavorites === null) return { ids: [], error: '' }
-
-    const parsedFavorites = JSON.parse(storedFavorites)
-    if (
-      !Array.isArray(parsedFavorites) ||
-      parsedFavorites.some((id) => typeof id !== 'string')
-    ) {
-      throw new TypeError('Stored favorites must be an array of cafe IDs.')
-    }
-
-    return {
-      ids: [...new Set(parsedFavorites.filter((id) => cafeIds.has(id)))],
-      error: '',
-    }
-  } catch {
-    return {
-      ids: [],
-      error: 'Saved favorites could not be loaded. Check browser storage and try again.',
     }
   }
 }
@@ -82,10 +55,6 @@ function App() {
   const [pendingTopScroll, setPendingTopScroll] = useState(false)
   const [themeState, setThemeState] = useState(readStoredTheme)
   const isDarkMode = themeState.isDarkMode
-  const [favoriteState, setFavoriteState] = useState(readStoredFavorites)
-  const favorites = favoriteState.ids
-  const [favoriteStorageError, setFavoriteStorageError] = useState(favoriteState.error)
-
   useEffect(() => {
     document.documentElement.dataset.theme = isDarkMode ? 'dark' : 'light'
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
@@ -192,24 +161,6 @@ function App() {
     navigateTo(`/explore?location=${encodeURIComponent(locationSlug)}`)
   }
 
-  const toggleFavorite = (id) => {
-    const nextFavorites = favorites.includes(id)
-      ? favorites.filter((favoriteId) => favoriteId !== id)
-      : [...favorites, id]
-
-    setFavoriteState({ ...favoriteState, ids: nextFavorites })
-    try {
-      window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(nextFavorites))
-      setFavoriteStorageError('')
-    } catch {
-      setFavoriteStorageError('Favorite changes could not be saved in this browser.')
-    }
-  }
-
-  const showFavorites = () => {
-    navigateTo('/explore?favorites=true')
-  }
-
   const toggleTheme = () => {
     const nextIsDarkMode = !isDarkMode
     try {
@@ -222,7 +173,7 @@ function App() {
       })
     }
   }
-  const storageNotice = [favoriteStorageError, themeState.error].filter(Boolean).join(' ')
+  const storageNotice = themeState.error
 
   if (currentPage === 'detail') {
     return (
@@ -231,17 +182,14 @@ function App() {
         <Navbar
           currentPage="detail"
           isDarkMode={isDarkMode}
-          onFavoritesClick={showFavorites}
           onNavigate={navigateTo}
           onThemeToggle={toggleTheme}
         />
-        <FavoritesStorageNotice message={storageNotice} />
+        {storageNotice && <p className="storage-notice section-wrap" role="alert">{storageNotice}</p>}
         <main id="main-content" tabIndex="-1">
           <CafeDetailsPage
             cafe={currentCafe}
-            isFavorite={currentCafe ? favorites.includes(currentCafe.id) : false}
             key={currentCafe?.id ?? 'not-found'}
-            onFavoriteToggle={toggleFavorite}
             onNavigate={navigateTo}
           />
         </main>
@@ -257,17 +205,14 @@ function App() {
         <Navbar
           currentPage="explore"
           isDarkMode={isDarkMode}
-          onFavoritesClick={showFavorites}
           onNavigate={navigateTo}
           onThemeToggle={toggleTheme}
         />
-        <FavoritesStorageNotice message={storageNotice} />
+        {storageNotice && <p className="storage-notice section-wrap" role="alert">{storageNotice}</p>}
         <main id="main-content" tabIndex="-1">
           <ExploreCafesPage
             cafes={cafes}
-            favorites={favorites}
             key={window.location.search}
-            onFavoriteToggle={toggleFavorite}
             onViewDetails={openCafe}
           />
         </main>
@@ -283,11 +228,10 @@ function App() {
         <Navbar
           currentPage="not-found"
           isDarkMode={isDarkMode}
-          onFavoritesClick={showFavorites}
           onNavigate={navigateTo}
           onThemeToggle={toggleTheme}
         />
-        <FavoritesStorageNotice message={storageNotice} />
+        {storageNotice && <p className="storage-notice section-wrap" role="alert">{storageNotice}</p>}
         <main id="main-content" tabIndex="-1">
           <NotFoundPage onNavigate={navigateTo} />
         </main>
@@ -302,11 +246,10 @@ function App() {
       <Navbar
         currentPage="home"
         isDarkMode={isDarkMode}
-        onFavoritesClick={showFavorites}
         onNavigate={navigateTo}
         onThemeToggle={toggleTheme}
       />
-      <FavoritesStorageNotice message={storageNotice} />
+      {storageNotice && <p className="storage-notice section-wrap" role="alert">{storageNotice}</p>}
       <main id="main-content" tabIndex="-1">
         <Hero
           query={query}
@@ -322,9 +265,8 @@ function App() {
         <section className="featured-section section-wrap" id="cafes">
           <div className="section-heading featured-heading">
             <div>
-              <span className="eyebrow">A GOOD PLACE TO BEGIN</span>
+              <span className="eyebrow">Few GOOD PLACES TO BEGIN</span>
               <h2>A few local favourites</h2>
-              <p>A little inspiration for wherever the day takes you.</p>
             </div>
             <button
               className="text-link"
@@ -336,10 +278,8 @@ function App() {
             </button>
           </div>
 
-          <p className="demo-note">
-            <span className="demo-dot" />
-            Preview listings — sample data, not verified venue information.
-          </p>
+
+        <br />
 
           <div className="cafe-grid">
             {cafes.map((cafe, index) => (
@@ -347,8 +287,6 @@ function App() {
                 key={cafe.id}
                 cafe={cafe}
                 index={index}
-                isFavorite={favorites.includes(cafe.id)}
-                onFavoriteToggle={toggleFavorite}
                 onViewDetails={openCafe}
               />
             ))}
@@ -362,9 +300,5 @@ function App() {
   )
 }
 
-function FavoritesStorageNotice({ message }) {
-  if (!message) return null
-  return <p className="favorite-storage-notice section-wrap" role="alert">{message}</p>
-}
 
 export default App

@@ -55,8 +55,7 @@ function ExploreCafeMap({ cafes }) {
     <section aria-labelledby="explore-map-title" className="explore-map-section section-wrap">
       <div className="explore-map-heading">
         <div>
-          <span className="eyebrow">GET A FEEL FOR THE VALLEY</span>
-          <h2 id="explore-map-title">Find your bearings.</h2>
+          <span className="eyebrow">MAP</span>
         </div>
         <span className="explore-map-count">
           {mappedCafes.length} sample {mappedCafes.length === 1 ? 'pin' : 'pins'}

@@ -1,12 +1,10 @@
-import { ArrowUpRight, Heart, MapPin } from 'lucide-react'
+import { ArrowUpRight, MapPin } from 'lucide-react'
 import StudyScore from './StudyScore.jsx'
 import useImageStatus from '../hooks/useImageStatus.js'
 
 function CafeCard({
   cafe,
   index,
-  isFavorite,
-  onFavoriteToggle,
   onViewDetails,
   variant = 'featured',
 }) {
@@ -40,15 +38,6 @@ function CafeCard({
             />
           </>
         )}
-        <button
-          aria-label={`${isFavorite ? 'Remove' : 'Add'} ${cafe.name} ${isFavorite ? 'from' : 'to'} favorites`}
-          aria-pressed={isFavorite}
-          className={`favorite-button${isFavorite ? ' is-favorite' : ''}`}
-          onClick={() => onFavoriteToggle(cafe.id)}
-          type="button"
-        >
-          <Heart fill={isFavorite ? 'currentColor' : 'none'} size={18} />
-        </button>
         <span className="sample-label">SAMPLE</span>
       </div>
       <div className="cafe-card-content">

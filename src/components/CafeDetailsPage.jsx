@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Clock3,
-  Heart,
   MapPin,
   Navigation,
 } from 'lucide-react'
@@ -11,8 +10,6 @@ import useImageStatus from '../hooks/useImageStatus.js'
 
 function CafeDetailsPage({
   cafe,
-  isFavorite,
-  onFavoriteToggle,
   onNavigate,
 }) {
   const { status: imageStatus, markLoaded, markError } = useImageStatus()
@@ -68,15 +65,6 @@ function CafeDetailsPage({
             <strong>{cafe.price}</strong>
             <small>Illustrative range · not venue-verified</small>
           </div>
-          <button
-            aria-pressed={isFavorite}
-            className={`detail-save-button${isFavorite ? ' is-favorite' : ''}`}
-            onClick={() => onFavoriteToggle(cafe.id)}
-            type="button"
-          >
-            <Heart fill={isFavorite ? 'currentColor' : 'none'} size={17} />
-            {isFavorite ? 'Saved to favorites' : 'Save this cafe'}
-          </button>
         </div>
 
         <div aria-busy={imageStatus === 'loading'} className="detail-photo-frame">
